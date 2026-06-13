@@ -8,6 +8,7 @@ import { infer } from './inference/infer.js';
 import { applyOverride } from './inference/applyOverride.js';
 import { decideMode } from './adaptation/decideMode.js';
 import { system } from './xapi/statements.js';
+import { reportToLRS } from './xapi/report.js';
 
 function Banner() {
   return (
@@ -85,7 +86,7 @@ function LearnerPane({ emit, mode, inference, selfReport, setSelfReport, onReset
 function SessionNote() {
   return (
     <footer className="px-4 py-2 text-center text-xs text-slate-400 border-t border-slate-200 bg-white">
-      Session-scoped: nothing here persists past this session. No profile follows you. A random ID is used — no name, email, or biometrics.
+      Anonymous by design — a random session ID, no name/email/biometrics, and no free-text leaves the page. Interaction statements are reported as anonymous xAPI to a Learning Record Store for aggregate comprehension research; your in-session learner model resets each session.
     </footer>
   );
 }
@@ -93,7 +94,10 @@ function SessionNote() {
 export default function App() {
   const [events, setEvents] = useState([]);
   const [selfReport, setSelfReport] = useState({ struggle: null, intent: null });
-  const emit = (statement) => setEvents((prev) => [...prev, statement]);
+  const emit = (statement) => {
+    setEvents((prev) => [...prev, statement]);
+    reportToLRS(statement); // mirror to the real LRS (anonymous; fail-safe)
+  };
 
   // Heuristic read → then the learner's own report overrides it → drives adaptation.
   const heuristic = useMemo(() => infer(events), [events]);
