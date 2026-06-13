@@ -51,6 +51,7 @@ export const lesson = {
   problems: [
     {
       id: 'p1',
+      objectives: ['obj-1'],
       prompt:
         'You have 60 minutes of study time before a test in 9 days. Is it better to cram all 60 minutes tonight, or do three 20-minute sessions spread across the 9 days — and why?',
       answer:
@@ -62,6 +63,7 @@ export const lesson = {
     },
     {
       id: 'p2',
+      objectives: ['obj-3'],
       prompt:
         'After you successfully recall a flashcard, should its next review interval get shorter, stay the same, or get longer? Why?',
       answer:
@@ -73,6 +75,7 @@ export const lesson = {
     },
     {
       id: 'p3',
+      objectives: ['obj-3'],
       prompt:
         'Your schedule is 1 day → 3 days → 1 week → 1 month. You blank on a card at the "1 week" review. What should happen to that card\'s interval?',
       answer:
@@ -84,6 +87,7 @@ export const lesson = {
     },
     {
       id: 'p4',
+      objectives: ['obj-2'],
       prompt:
         'Why is a little forgetting between reviews actually helpful, rather than something to avoid?',
       answer:

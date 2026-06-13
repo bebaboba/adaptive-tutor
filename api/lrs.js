@@ -39,6 +39,10 @@ export function toXapi(s) {
   const kind = s.object?.kind || 'activity';
   const objName = s.object?.name || kind;
   const objId = `${NS}/activities/${kind}/${slug(s.object?.id || objName)}`;
+  const objType =
+    kind === 'objective'
+      ? 'http://adlnet.gov/expapi/activities/objective'
+      : 'http://adlnet.gov/expapi/activities/cmi.interaction';
   const r = s.result || {};
   const c = s.context || {};
 
@@ -56,6 +60,10 @@ export function toXapi(s) {
     if (r.priorAttempts != null) ext[`${NS}/ext/priorAttempts`] = r.priorAttempts;
     if (r.elapsedMs != null) ext[`${NS}/ext/elapsedMs`] = r.elapsedMs;
   }
+  if (kind === 'objective') {
+    result.success = !!r.correct;
+    result.completion = true;
+  }
   if (r.to) ext[`${NS}/ext/overrodeTo`] = r.to;
   if (r.intent) ext[`${NS}/ext/intent`] = r.intent;
   if (Object.keys(ext).length) result.extensions = ext;
@@ -71,7 +79,7 @@ export function toXapi(s) {
     object: {
       objectType: 'Activity',
       id: objId,
-      definition: { name: { 'en-US': String(objName) }, type: 'http://adlnet.gov/expapi/activities/cmi.interaction' },
+      definition: { name: { 'en-US': String(objName) }, type: objType },
     },
     ...(Object.keys(result).length ? { result } : {}),
     context: { registration: REGISTRATION, ...(Object.keys(cext).length ? { extensions: cext } : {}) },

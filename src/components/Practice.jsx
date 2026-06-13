@@ -5,7 +5,7 @@ import { learner } from '../xapi/statements.js';
    hint escalation (with timing + prior attempts), timed attempts, retries, and
    explicit answer-seeking. Correctness is self-assessed against the reference
    answer — honest for a prototype, and it's the learner's own signal. */
-function Problem({ problem, index, emit }) {
+function Problem({ problem, index, emit, objectives }) {
   const startedAt = useRef(null);
   const firstCheckAt = useRef(null);
   const [text, setText] = useState('');
@@ -53,6 +53,11 @@ function Problem({ problem, index, emit }) {
         text: text.trim(),
       })
     );
+    // Roll the outcome up to each learning objective this problem assesses.
+    (problem.objectives || []).forEach((objId) => {
+      const obj = objectives?.find((o) => o.id === objId);
+      emit(learner.demonstratedObjective(objId, obj ? obj.text : objId, { correct }));
+    });
   };
 
   const tryAgain = () => {
@@ -146,13 +151,13 @@ function Problem({ problem, index, emit }) {
   );
 }
 
-export default function Practice({ problems, emit }) {
+export default function Practice({ problems, objectives, emit }) {
   return (
     <div>
       <h3 className="text-sm font-semibold text-slate-700 mb-2">Practice</h3>
       <div className="space-y-3">
         {problems.map((p, i) => (
-          <Problem key={p.id} problem={p} index={i} emit={emit} />
+          <Problem key={p.id} problem={p} index={i} emit={emit} objectives={objectives} />
         ))}
       </div>
     </div>

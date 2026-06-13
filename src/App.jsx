@@ -75,7 +75,7 @@ function LearnerPane({ emit, mode, inference, selfReport, setSelfReport, onReset
           ))}
         </div>
 
-        <Practice problems={lesson.problems} emit={emit} />
+        <Practice problems={lesson.problems} objectives={lesson.objectives} emit={emit} />
       </div>
 
       <Tutor mode={mode} emit={emit} />

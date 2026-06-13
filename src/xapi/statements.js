@@ -48,6 +48,10 @@ export const learner = {
     stmt(learnerActor, 'asked for', { kind: 'answer', name: 'the answer', id: problemId },
       { context: { urgency } }),
 
+  // Comprehension against a learning objective (for per-objective LRS rollups).
+  demonstratedObjective: (objectiveId, objectiveName, { correct }) =>
+    stmt(learnerActor, 'demonstrated', { kind: 'objective', name: objectiveName, id: objectiveId }, { result: { correct } }),
+
   // Autonomy actions — the learner correcting or directing the system.
   overrode: (dimension, to) =>
     stmt(learnerActor, 'overrode', { kind: 'inference', name: dimension }, { result: { to } }),
@@ -80,6 +84,7 @@ export function summarize(s) {
   let detail = '';
   const r = s.result || {};
   if (s.object?.kind === 'problem') detail = r.correct ? '— correct' : '— incorrect';
+  else if (s.object?.kind === 'objective') detail = r.correct ? '— met' : '— not yet';
   else if (s.object?.kind === 'hint' && r.elapsedMs != null) detail = `(after ${Math.round(r.elapsedMs / 1000)}s, ${r.priorAttempts} attempt${r.priorAttempts === 1 ? '' : 's'})`;
   else if (s.verb === 'overrode') detail = `→ ${r.to}`;
   else if (s.context?.mode && s.verb !== 'chose') detail = `(${s.context.mode} mode)`;
