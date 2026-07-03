@@ -71,7 +71,7 @@ export default function Inspector({ events, inference, adaptation }) {
               Work a problem or message the tutor on the left. Each action appears here as an
               atomic <span className="text-indigo-600 font-medium">xAPI statement</span>.
             </p>
-            <p className="text-xs text-slate-400 mt-2">Inference + adaptation join this feed in the next phases.</p>
+            <p className="text-xs text-slate-400 mt-2">The inferred state and adaptation above update as those statements land.</p>
           </div>
         ) : (
           events.map((s) => <EventCard key={s.id} s={s} />)

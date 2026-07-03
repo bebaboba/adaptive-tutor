@@ -33,14 +33,36 @@ function Header() {
   );
 }
 
-function LearnerPane({ emit, mode, inference, selfReport, setSelfReport, onReset }) {
+function OnboardingHint({ onDismiss }) {
   return (
-    <section className="flex flex-col min-h-0 border-r border-slate-200">
+    <div className="relative rounded-lg border border-indigo-200 bg-indigo-50 p-3 text-sm">
+      <button
+        onClick={onDismiss}
+        aria-label="Dismiss"
+        className="absolute top-2 right-2 text-slate-400 hover:text-slate-600 text-xs"
+      >
+        ✕
+      </button>
+      <p className="font-medium text-indigo-700 mb-1 pr-4">Try this in under 5 minutes</p>
+      <ol className="list-decimal list-inside space-y-0.5 text-slate-600">
+        <li>Work a problem below, or ask the tutor a question.</li>
+        <li>Watch the Inspector (on mobile: the tab above) turn it into an xAPI event and an inference.</li>
+        <li>Click "What do you think I'm struggling with?" and try overriding it.</li>
+      </ol>
+    </div>
+  );
+}
+
+function LearnerPane({ emit, mode, inference, selfReport, setSelfReport, onReset }) {
+  const [showHint, setShowHint] = useState(true);
+  return (
+    <section className="flex flex-col min-h-0 lg:border-r border-slate-200">
       <div className="px-3 py-2 text-xs font-semibold uppercase tracking-wide text-slate-500 bg-slate-50 border-b border-slate-200">
         Learner view
       </div>
 
       <div className="flex-1 overflow-y-auto p-5 space-y-6">
+        {showHint && <OnboardingHint onDismiss={() => setShowHint(false)} />}
         <Controls
           inference={inference}
           selfReport={selfReport}
@@ -83,6 +105,22 @@ function LearnerPane({ emit, mode, inference, selfReport, setSelfReport, onReset
   );
 }
 
+function MobileTabs({ tab, setTab, eventCount }) {
+  const tabClass = (active) =>
+    'flex-1 py-2 text-sm font-medium border-b-2 ' +
+    (active ? 'text-indigo-600 border-indigo-600' : 'text-slate-500 border-transparent');
+  return (
+    <div className="lg:hidden flex border-b border-slate-200 bg-white">
+      <button onClick={() => setTab('learner')} className={tabClass(tab === 'learner')}>
+        Learner
+      </button>
+      <button onClick={() => setTab('inspector')} className={tabClass(tab === 'inspector')}>
+        Inspector{eventCount > 0 && <span className="ml-1 text-xs text-slate-400">({eventCount})</span>}
+      </button>
+    </div>
+  );
+}
+
 function SessionNote() {
   return (
     <footer className="px-4 py-2 text-center text-xs text-slate-400 border-t border-slate-200 bg-white">
@@ -94,6 +132,7 @@ function SessionNote() {
 export default function App() {
   const [events, setEvents] = useState([]);
   const [selfReport, setSelfReport] = useState({ struggle: null, intent: null });
+  const [mobileTab, setMobileTab] = useState('learner');
   const emit = (statement) => {
     setEvents((prev) => [...prev, statement]);
     reportToLRS(statement); // mirror to the real LRS (anonymous; fail-safe)
@@ -126,16 +165,21 @@ export default function App() {
     <div className="h-full flex flex-col">
       <Banner />
       <Header />
+      <MobileTabs tab={mobileTab} setTab={setMobileTab} eventCount={events.length} />
       <main className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-2">
-        <LearnerPane
-          emit={emit}
-          mode={mode}
-          inference={inference}
-          selfReport={selfReport}
-          setSelfReport={setSelfReport}
-          onReset={resetSession}
-        />
-        <Inspector events={events} inference={inference} adaptation={adaptation} />
+        <div className={(mobileTab === 'learner' ? 'flex' : 'hidden') + ' lg:flex flex-col min-h-0'}>
+          <LearnerPane
+            emit={emit}
+            mode={mode}
+            inference={inference}
+            selfReport={selfReport}
+            setSelfReport={setSelfReport}
+            onReset={resetSession}
+          />
+        </div>
+        <div className={(mobileTab === 'inspector' ? 'flex' : 'hidden') + ' lg:flex flex-col min-h-0'}>
+          <Inspector events={events} inference={inference} adaptation={adaptation} />
+        </div>
       </main>
       <SessionNote />
     </div>
