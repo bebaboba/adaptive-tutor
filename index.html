@@ -5,6 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Adaptive Tutor — Prototype</title>
     <meta name="description" content="A privacy-preserving, behavior-based, intent-aware adaptive tutor prototype. Watch behavior become xAPI become an inference become an adaptation." />
+    <script>
+      (function () {
+        var saved = localStorage.getItem('theme');
+        if (saved === 'light') document.documentElement.setAttribute('data-theme', 'light');
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

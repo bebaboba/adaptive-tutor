@@ -75,9 +75,9 @@ function Problem({ problem, index, emit, objectives }) {
   };
 
   return (
-    <div className="rounded-lg border border-slate-200 bg-white p-4 space-y-3">
-      <p className="text-sm text-slate-800">
-        <span className="font-semibold text-slate-500 mr-1">{index + 1}.</span>
+    <div className="rounded-lg border border-border bg-surface p-4 space-y-3">
+      <p className="text-sm text-text">
+        <span className="font-semibold text-muted mr-1">{index + 1}.</span>
         {problem.prompt}
       </p>
 
@@ -87,13 +87,13 @@ function Problem({ problem, index, emit, objectives }) {
         onChange={(e) => setText(e.target.value)}
         rows={2}
         placeholder="Type your answer…"
-        className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400"
+        className="w-full rounded-md border border-border bg-bg text-text px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent/50"
       />
 
       {hintsShown > 0 && (
         <ul className="space-y-1">
           {problem.hints.slice(0, hintsShown).map((h, i) => (
-            <li key={i} className="text-xs text-indigo-700 bg-indigo-50 rounded px-2 py-1">
+            <li key={i} className="text-xs text-accent bg-accent/10 rounded px-2 py-1">
               Hint {i + 1}: {h}
             </li>
           ))}
@@ -104,30 +104,30 @@ function Problem({ problem, index, emit, objectives }) {
         <button
           onClick={check}
           disabled={!text.trim() || assessing}
-          className="rounded-md bg-indigo-600 text-white px-3 py-1.5 font-medium disabled:opacity-40"
+          className="rounded-md bg-accent text-bg px-3 py-1.5 font-medium disabled:opacity-40"
         >
           Check
         </button>
         <button
           onClick={showHint}
           disabled={hintsShown >= problem.hints.length}
-          className="rounded-md border border-slate-300 px-3 py-1.5 text-slate-700 disabled:opacity-40"
+          className="rounded-md border border-border px-3 py-1.5 text-text disabled:opacity-40"
         >
           {hintsShown >= problem.hints.length ? 'No more hints' : `Hint (${problem.hints.length - hintsShown} left)`}
         </button>
-        <button onClick={justShowAnswer} className="rounded-md px-3 py-1.5 text-slate-500 hover:text-slate-700">
+        <button onClick={justShowAnswer} className="rounded-md px-3 py-1.5 text-muted hover:text-text">
           Just show me the answer
         </button>
       </div>
 
       {showAnswer && (
-        <div className="rounded-md bg-slate-50 border border-slate-200 p-3">
-          <div className="text-xs font-semibold text-slate-500 mb-1">Reference answer</div>
-          <p className="text-sm text-slate-700">{problem.answer}</p>
+        <div className="rounded-md bg-surfacealt border border-border p-3">
+          <div className="text-xs font-semibold text-muted mb-1">Reference answer</div>
+          <p className="text-sm text-text">{problem.answer}</p>
 
           {assessing && (
             <div className="mt-3 flex items-center gap-2">
-              <span className="text-xs text-slate-500">How did you do?</span>
+              <span className="text-xs text-muted">How did you do?</span>
               <button onClick={() => assess(true)} className="rounded-md bg-emerald-600 text-white px-2.5 py-1 text-xs font-medium">
                 I had it right
               </button>
@@ -138,7 +138,7 @@ function Problem({ problem, index, emit, objectives }) {
           )}
 
           {result === 'incorrect' && !assessing && (
-            <button onClick={tryAgain} className="mt-3 text-xs text-indigo-600 hover:underline">
+            <button onClick={tryAgain} className="mt-3 text-xs text-accent hover:underline">
               Try again →
             </button>
           )}
@@ -154,7 +154,7 @@ function Problem({ problem, index, emit, objectives }) {
 export default function Practice({ problems, objectives, emit }) {
   return (
     <div>
-      <h3 className="text-sm font-semibold text-slate-700 mb-2">Practice</h3>
+      <h3 className="text-sm font-semibold text-text mb-2">Practice</h3>
       <div className="space-y-3">
         {problems.map((p, i) => (
           <Problem key={p.id} problem={p} index={i} emit={emit} objectives={objectives} />

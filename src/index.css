@@ -1,10 +1,71 @@
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@400;700&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@500;600&display=swap');
 @import "tailwindcss";
 
+/* Confidence Interval — same system as learnmatthew.com and Learn Matthew AI,
+   dark by default. Structural neutrals + the primary accent (teal) are themed
+   here; the semantic status colors (emerald/rose/amber/sky/violet used for
+   correct/incorrect/warning/moderate/actor badges) are left as Tailwind
+   defaults on purpose — they carry real meaning independent of brand color,
+   and small saturated chips read fine against a dark ground as-is. */
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Archivo', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  --color-bg: #000000;
+  --color-surface: #1E1C19;
+  --color-surfacealt: #29261F;
+  --color-text: #F2EFE9;
+  --color-muted: #A39C8E;
+  --color-accent: #6fa896;
+  --color-accent2: #C8956C;
+  --color-border: color-mix(in srgb, #6fa896 24%, transparent);
   --color-ink: #0f172a;
   --color-paper: #f8fafc;
 }
 
+[data-theme="light"] {
+  --color-bg: #FFFFFF;
+  --color-surface: #F7F5F0;
+  --color-surfacealt: #EFEBE1;
+  --color-text: #1C1A16;
+  --color-muted: #6B6558;
+  --color-accent: #49796A;
+  --color-accent2: #8D5C35;
+  --color-border: #E5E1D5;
+}
+
 html, body, #root { height: 100%; }
-body { background: var(--color-paper); color: var(--color-ink); }
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  transition: background 200ms ease, color 200ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+
+.theme-toggle {
+  position: fixed;
+  top: 0.85rem;
+  right: 0.85rem;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-muted);
+  font-size: 0.9rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: color 200ms ease, border-color 200ms ease;
+}
+
+.theme-toggle:hover { color: var(--color-accent); border-color: var(--color-accent); }
+.theme-toggle:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }

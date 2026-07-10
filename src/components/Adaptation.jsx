@@ -19,16 +19,16 @@ const MODE_DESC = {
 
 export default function Adaptation({ mode, reason }) {
   return (
-    <div className="rounded-lg border border-indigo-200 bg-indigo-50 p-3 mt-3">
+    <div className="rounded-lg border border-accent/30 bg-accent/10 p-3 mt-3">
       <div className="flex items-center justify-between mb-1">
-        <span className="text-xs font-semibold uppercase tracking-wide text-indigo-600">Adaptation</span>
-        <span className="text-[11px] px-2 py-0.5 rounded-full bg-indigo-600 text-white font-medium">
+        <span className="text-xs font-semibold uppercase tracking-wide text-accent">Adaptation</span>
+        <span className="text-[11px] px-2 py-0.5 rounded-full bg-accent text-bg font-medium">
           {MODE_LABEL[mode] || mode}
         </span>
       </div>
-      <p className="text-xs text-slate-600">{reason}</p>
-      <p className="text-[11px] text-slate-500 mt-1">
-        <span className="font-medium text-slate-600">Tutor will:</span> {MODE_DESC[mode] || ''}
+      <p className="text-xs text-muted">{reason}</p>
+      <p className="text-[11px] text-muted mt-1">
+        <span className="font-medium text-text">Tutor will:</span> {MODE_DESC[mode] || ''}
       </p>
     </div>
   );

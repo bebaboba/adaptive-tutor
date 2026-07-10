@@ -50,9 +50,9 @@ export default function Tutor({ mode, emit }) {
   }
 
   return (
-    <div className="border-t border-slate-200 bg-white flex flex-col" style={{ maxHeight: '46%' }}>
-      <div className="px-4 py-2 flex items-center justify-between border-b border-slate-100">
-        <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">Tutor</span>
+    <div className="border-t border-border bg-surface flex flex-col" style={{ maxHeight: '46%' }}>
+      <div className="px-4 py-2 flex items-center justify-between border-b border-border">
+        <span className="text-xs font-semibold uppercase tracking-wide text-muted">Tutor</span>
         {live === false && (
           <span className="text-[11px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
             Demo mode · no API key (canned tutor)
@@ -65,7 +65,7 @@ export default function Tutor({ mode, emit }) {
 
       <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 py-3 space-y-3 min-h-[120px]">
         {messages.length === 0 && (
-          <p className="text-sm text-slate-400">
+          <p className="text-sm text-muted">
             Ask the tutor anything about the lesson — or just say “where do I start?”
           </p>
         )}
@@ -75,8 +75,8 @@ export default function Tutor({ mode, emit }) {
               className={
                 'inline-block rounded-2xl px-3 py-2 text-sm max-w-[85%] whitespace-pre-wrap ' +
                 (m.role === 'user'
-                  ? 'bg-indigo-600 text-white'
-                  : 'bg-slate-100 text-slate-800')
+                  ? 'bg-accent text-bg'
+                  : 'bg-surfacealt text-text')
               }
             >
               {m.content || (busy && i === messages.length - 1 ? '…' : '')}
@@ -85,18 +85,18 @@ export default function Tutor({ mode, emit }) {
         ))}
       </div>
 
-      <div className="p-3 border-t border-slate-100 flex gap-2">
+      <div className="p-3 border-t border-border flex gap-2">
         <input
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && send()}
           placeholder="Message the tutor…"
-          className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400"
+          className="flex-1 rounded-lg border border-border bg-bg text-text px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent/50"
         />
         <button
           onClick={send}
           disabled={busy}
-          className="rounded-lg bg-indigo-600 text-white px-4 py-2 text-sm font-medium disabled:opacity-50"
+          className="rounded-lg bg-accent text-bg px-4 py-2 text-sm font-medium disabled:opacity-50"
         >
           Send
         </button>
