@@ -5,8 +5,21 @@
 
 const isTutor = (e) => e.actor?.account?.name === 'tutor';
 
+// Explicit self-report in the learner's own words. The tutor already captures
+// raw chat text on every question/attempt (see xapi/statements.js); this was
+// previously collected but never read by the estimators below, so a learner
+// typing "I'm confused" carried no more weight than silence. These patterns
+// are intentionally narrow (plain self-report, not sentiment guessing) — the
+// point is to trust what the learner explicitly says over indirect proxies.
+const CONFUSION_SELF_REPORT_RE = /\b(confus\w*|don'?t (get|understand)|doesn'?t make sense|not (making )?sense|no idea|i'?m lost|stuck|give me a hint|need a hint)\b/i;
+const FRUSTRATION_SELF_REPORT_RE = /\b(frustrat\w*|annoyed|giving? up|too hard|this (sucks|is (so )?hard)|hate this)\b/i;
+
 export function extractFeatures(events) {
   const learnerEvents = events.filter((e) => !isTutor(e));
+
+  const textEvents = learnerEvents.filter((e) => e.context?.text);
+  const selfReportedConfusion = textEvents.filter((e) => CONFUSION_SELF_REPORT_RE.test(e.context.text)).length;
+  const selfReportedFrustration = textEvents.filter((e) => FRUSTRATION_SELF_REPORT_RE.test(e.context.text)).length;
 
   const clarifying = learnerEvents.filter((e) => e.object?.kind === 'question');
   const hints = learnerEvents
@@ -59,6 +72,8 @@ export function extractFeatures(events) {
     avgTimeToFirstAttemptMs,
     fastIncorrect,
     totalLearnerActions: learnerEvents.length,
+    selfReportedConfusion,
+    selfReportedFrustration,
   };
 }
 

@@ -25,23 +25,30 @@ function engagement(f) {
 function frustration(f) {
   const drivers = [];
   let score = 0;
+  // Explicit self-report first, and weighted to dominate: a learner who says
+  // they're frustrated shouldn't need to also match a behavioral pattern
+  // before the system believes them.
+  if (f.selfReportedFrustration) { score += f.selfReportedFrustration * 2.5; drivers.push('said directly they were frustrated'); }
   if (f.incorrectStreak >= 2) { score += f.incorrectStreak; drivers.push(`${f.incorrectStreak} incorrect attempts in a row`); }
   else if (f.incorrectCount) { score += f.incorrectCount * 0.5; drivers.push(`${f.incorrectCount} incorrect attempt${f.incorrectCount > 1 ? 's' : ''}`); }
   if (f.hintEscalations) { score += f.hintEscalations; drivers.push('escalated to the deepest hint'); }
   if (f.retries) { score += f.retries * 0.5; drivers.push(`retried ${f.retries} problem${f.retries > 1 ? 's' : ''}`); }
   if (f.fastIncorrect) { score += f.fastIncorrect * 0.5; drivers.push('fast wrong answers (short time-to-attempt)'); }
   const state = score >= 2.5 ? 'elevated' : score >= 1 ? 'mild' : 'low';
-  return { dimension: 'frustration', state, confidence: conf(f.incorrectCount + f.hintCount + f.retries), drivers: drivers.length ? drivers : ['no frustration signal'] };
+  return { dimension: 'frustration', state, confidence: conf(f.incorrectCount + f.hintCount + f.retries + f.selfReportedFrustration), drivers: drivers.length ? drivers : ['no frustration signal'] };
 }
 
 function confusion(f) {
   const drivers = [];
   let score = 0;
+  // Same principle as frustration: explicit self-report ("I'm confused",
+  // "give me a hint") outweighs indirect behavioral proxies on its own.
+  if (f.selfReportedConfusion) { score += f.selfReportedConfusion * 2; drivers.push('said directly they were confused'); }
   if (f.problemsWithMultipleIncorrect) { score += f.problemsWithMultipleIncorrect * 1.5; drivers.push('multiple incorrect attempts on the same problem'); }
   if (f.hintEscalations) { score += f.hintEscalations * 0.7; drivers.push('needed the deepest hint'); }
   if (f.clarifyingCount >= 2) { score += 0.7; drivers.push('repeated clarifying questions'); }
   const state = score >= 2 ? 'likely' : score >= 0.8 ? 'possible' : 'low';
-  return { dimension: 'confusion', state, confidence: conf(f.incorrectCount + f.hintCount + f.clarifyingCount), drivers: drivers.length ? drivers : ['no confusion signal'] };
+  return { dimension: 'confusion', state, confidence: conf(f.incorrectCount + f.hintCount + f.clarifyingCount + f.selfReportedConfusion), drivers: drivers.length ? drivers : ['no confusion signal'] };
 }
 
 function intent(f) {
